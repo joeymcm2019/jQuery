@@ -133,3 +133,11 @@ dialog::backdrop { background: #151e4077; }
 @media (max-width: 30rem) {
   .field-grid, .component-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.prepended {
+  padding-right: 10px;
+}
+
+.oddLi {
+  background-color: #0000003f;
+}
