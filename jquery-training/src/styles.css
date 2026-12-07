@@ -141,3 +141,13 @@ dialog::backdrop { background: #151e4077; }
 .oddLi {
   background-color: #0000003f;
 }
+
+.preview_msg {
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+.item-count {
+  font-size: 14px;
+  padding-left: 20px;
+}

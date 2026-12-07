@@ -3,68 +3,141 @@ import './styles.css';
 
 console.log(`jQuery ${$.fn.jquery}`);
 
-// Update header
-// const $header = $("h1").text();
-// console.log($header)
-$("h1").text("jQuery is back!");
+let incrementEnabled = true;
 
-//Update all paragraphs in exercise section. Bruh.
-const $section = $("#dom-selection");
-$section.find("p").text("Updated with jQuery")
+// Event handling
+const enableIncrementButton = () => {
+  incrementEnabled = true;
+  $("#increment-count").on("click.increment", () => {
+    const $counter = $("#event-count");
+    const count = parseInt($counter.val());
+    $counter.val(count+1)
+  })
+}
 
-// log length of list elements
-const $liElements = $("li");
-// console.log($liElements);
-console.log($liElements.length);
+const disableIncrementButton = () => {
+  incrementEnabled = false;
+  $("#increment-count").off("click.increment");
+}
 
-// Change the text of the first and last list items independently.
-const $firstLi = $("li").first();
-const $lastLi = $("li").last();
+enableIncrementButton();
 
-$firstLi.text("Updated first list element");
-$lastLi.text("Updated last list element");
-
-// unhide the nav that contains the last element.
-const $mobileNav = $("#mobile-nav").prop("hidden", false);
-// console.log($mobileNav)
-
-// Add a new list item containing "Appended item".
-const $firstParent = $firstLi.parent();
-const $newLiItem = $("<li>").text("Appended Item");
-$firstParent.append($newLiItem);
-
-const $lastParent = $lastLi.parent();
-const $newLiItem2 = $("<li>").text("Appended Item");
-$lastParent.append($newLiItem2)
-
-// Add new list item containing "Prepended item".
-const $newLiItem3 = $("<li>").append(
-  $("<span>").addClass("prepended").text("Hi there"),
-  $("<button>").text("Mysterious Fun!")
-)
-
-$firstParent.prepend($newLiItem3);
-
-// Remove an element (3rd li item)
-const $firstList = $("#selection-items").children()
-//console.log($firstList);
-$firstList.eq(2).remove()
-
-//change title of first button
-const $firstButton = $("button").eq(0);
-// console.log($firstButton)
-$firstButton.attr("title", "Click me")
-
-//Modify a property
-$("button").last().prop("disabled", true);
-
-//Iterate through elements
-$("li").each((index, element) => {
-  console.log("index: ", index, "text: ", $(element).text());
+$("#increment-count").one("click.first", () => {
+  console.log("First Increment")
 })
 
-const liTextArray = $("li").map((index, element) => $(element).text().trim()).get()
-console.log(liTextArray);
+$("#reset-count").on("click.reset", () =>
+  $("#event-count").val(0)
+)
 
-//update every other li item to have a different background color. Method chaining.
-$section.find("li").odd().addClass("oddLi")
+$("#event-count").on("dblclick", function () {
+  const cur = parseInt($(this).val());
+  $(this).val(cur > 0 ? cur - 1 : 0)
+})
+
+const $disableButton = $("<button>").attr("type", "button").text("Disable").addClass("secondary");
+$("#increment-count").parent().append($disableButton)
+
+$disableButton.on("click", function () {
+  if (incrementEnabled){
+    $(this).text("Enable").removeClass("secondary");
+    disableIncrementButton();
+  } else {
+    $(this).text("Disable").addClass("secondary");
+    enableIncrementButton();
+  }
+})
+
+const $previewElement = $("<p class='preview_msg'>").text("Welcome Guest!")
+const $input = $("#event-name");
+
+$input.parent().append($previewElement)
+
+// $input.on("input keydown", function (event) {
+//   let cur = $(this).val().trim();
+//   if (event.key === "Enter" && cur){
+//     console.log(cur)
+//     $(this).val("")
+//     cur = "";
+//   }
+//   const name = cur ? cur : "Guest"
+//   $previewElement.text(`Welcome ${name}!`)
+// })
+
+const updateGreeting = () => {
+  const name = $input.val().trim() || "Guest";
+  $previewElement.text(`Welcome ${name}!`);
+};
+
+$input.on("input", updateGreeting);
+
+$input.on("keydown", function (event) {
+  const name = $(this).val().trim();
+
+  if (event.key === "Enter" && name) {
+    console.log(name);
+    $(this).val("").trigger("input");
+  }
+});
+
+
+const $preferredViewSelect = $("#event-view");
+const $previewElement2 = $("<p class='preview_msg'>").text($preferredViewSelect.val())
+
+$preferredViewSelect.parent().append($previewElement2);
+
+$preferredViewSelect.on("change", function () {
+  $previewElement2.text($(this).val())
+})
+
+// Dynamic Dom Elements
+
+const $addItemButton = $("#add-item")
+
+const $newItemInput = $("#new-item")
+
+const $itemList = $("#dynamic-items")
+
+const getItemCount = () => {
+  return $itemList.children().length;
+}
+
+const $header = $("#dynamic-title");
+
+const $itemCountElement = $("<span class='item-count'>").text(`${getItemCount()} items`);
+
+$header.append($itemCountElement);
+
+const updateCount = () => {
+  $itemCountElement.text(`${getItemCount()} items`)
+}
+
+const appendNewItem = () => {
+  const text = $newItemInput.val().trim();
+  if (text){
+    const $newElement = $("<li>").append(
+      $("<span>").text(text),
+      $("<button>").attr("type", "button").attr("class", "delete-item secondary").text("Delete").attr("aria-label", `Delete ${text}`)
+    )
+
+      $itemList.append($newElement)
+      $newItemInput.val("");
+      $newItemInput.trigger("focus");
+      updateCount();
+  }
+}
+
+$addItemButton.on("click.append", appendNewItem)
+
+$newItemInput.on("keydown", function (event) {
+  if (event.key === "Enter"){
+    appendNewItem();
+  }
+})
+
+$itemList.on("click", ".delete-item", function () {
+  $(this).closest("li").remove();
+  updateCount();
+})
+
+
