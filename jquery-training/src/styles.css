@@ -151,3 +151,20 @@ dialog::backdrop { background: #151e4077; }
   font-size: 14px;
   padding-left: 20px;
 }
+
+.card {
+  transition: background-color .2s ease-in-out, border .2s ease-in-out;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+}
+
+.highlighted {
+  background-color: #ffb560 !important;
+  border-color: #a14c4ca6;
+}
+
+.card-info {
+  font-size: 11px;
+}
+

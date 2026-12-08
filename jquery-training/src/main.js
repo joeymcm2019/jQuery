@@ -141,3 +141,59 @@ $itemList.on("click", ".delete-item", function () {
 })
 
 
+// Classes and CSS
+
+const $cardsContainer = $("#style-cards")
+
+$cardsContainer.on("click", function (event) {
+  const $card = $(event.target).closest("article")
+  if ($card.is("article")){
+      $card.toggleClass("highlighted");
+  }
+})
+
+const highlightOrReset = (highlight) => {
+  $cardsContainer.children().each((index, element) => {
+   $(element).toggleClass("highlighted", highlight)
+  })
+}
+
+$("#highlight-cards").on("click", () => highlightOrReset(true))
+
+$("#reset-cards").on("click", () => highlightOrReset(false))
+
+$cardsContainer.children().each((index, element) => {
+  $(element).on("mouseenter", function () {
+    const outerWidth = $(element).outerWidth();
+    const height = $(element).height();
+    const $newElement = $("<p class='card-info'>")
+      .text(`Height: ${height}, Outer Width: ${outerWidth}`)
+    $(element).append($newElement)
+  })
+  $(element).on("mouseleave", function () {
+    $(this).find($("p.card-info")).remove();
+  })
+})
+
+//Effects and animations
+
+const $effectsPanel = $("#effects-panel")
+
+$("#fade-panel").on("click", function () {
+  $effectsPanel.fadeTo(400, 0)
+})
+
+let slideState = false;
+
+$("#slide-panel").on("click", function () {
+  $effectsPanel.animate({
+    marginLeft: slideState ? "0px" : "100px"
+  }, 400)
+  slideState = !slideState;
+  $effectsPanel.clearQueue()
+})
+
+$("#show-panel").on("click", function () {
+  $effectsPanel.fadeTo(400, 1)
+  $effectsPanel.clearQueue()
+})
