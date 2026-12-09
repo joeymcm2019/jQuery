@@ -145,35 +145,50 @@ $itemList.on("click", ".delete-item", function () {
 
 const $cardsContainer = $("#style-cards")
 
-$cardsContainer.on("click", function (event) {
-  const $card = $(event.target).closest("article")
-  if ($card.is("article")){
-      $card.toggleClass("highlighted");
-  }
+// $cardsContainer.on("click", function (event) {
+//   const $card = $(event.target).closest("article")
+//   if ($card.is("article")){
+//       $card.toggleClass("highlighted");
+//   }
+// })
+
+$cardsContainer.on("click", "article", function() {
+  $(this).toggleClass("highlighted")
 })
 
 const highlightOrReset = (highlight) => {
-  $cardsContainer.children().each((index, element) => {
-   $(element).toggleClass("highlighted", highlight)
-  })
+  $cardsContainer.children().toggleClass("highlighted", highlight)
 }
 
-$("#highlight-cards").on("click", () => highlightOrReset(true))
+$("#highlight-cards").on("click", () => {
+  let allHighlighted = true
+  $cardsContainer.children().each((index,element) => {
+    if (!$(element).hasClass("highlighted")){
+      allHighlighted = false;
+    }
+  })
+
+  if (allHighlighted){
+      highlightOrReset(false)
+  } else {
+    highlightOrReset(true)
+  }
+
+})
 
 $("#reset-cards").on("click", () => highlightOrReset(false))
 
-$cardsContainer.children().each((index, element) => {
-  $(element).on("mouseenter", function () {
-    const outerWidth = $(element).outerWidth();
-    const height = $(element).height();
+$cardsContainer.children().on("mouseenter", function () {
+    const outerWidth = $(this).outerWidth();
+    const outerHeight = $(this).height();
     const $newElement = $("<p class='card-info'>")
-      .text(`Height: ${height}, Outer Width: ${outerWidth}`)
-    $(element).append($newElement)
+      .text(`Outer Height: ${outerHeight}, Outer Width: ${outerWidth}`)
+    $(this).append($newElement)
+    $(this).on("mouseleave", function () {
+      $(this).find("p.card-info").remove();
+    })
   })
-  $(element).on("mouseleave", function () {
-    $(this).find($("p.card-info")).remove();
-  })
-})
+
 
 //Effects and animations
 
@@ -186,14 +201,62 @@ $("#fade-panel").on("click", function () {
 let slideState = false;
 
 $("#slide-panel").on("click", function () {
-  $effectsPanel.animate({
+  $effectsPanel.stop(true, false).animate({
     marginLeft: slideState ? "0px" : "100px"
   }, 400)
   slideState = !slideState;
-  $effectsPanel.clearQueue()
 })
 
 $("#show-panel").on("click", function () {
   $effectsPanel.fadeTo(400, 1)
   $effectsPanel.clearQueue()
+})
+
+const $treeDescendant = $(".tree-descendant")
+
+$treeDescendant.closest(".tree-parent").css({
+  border: "1px solid black"
+})
+
+$treeDescendant.siblings("h4").text("broo")
+
+
+$("#traversal-first-child").next().css({
+  backgroundColor: "#bfffaf"
+})
+
+$("#traversal-second-child").prev().find("h4").text("Noooo")
+
+$(".tree-parent").on("click", function (event) {
+  const $div = $(event.target).closest("div")
+  if ($div.hasClass("tree-child")){
+    $div.toggleClass("highlighted")
+    if ($div.hasClass("highlighted")){
+      $div.siblings().removeClass("highlighted")
+    }
+  }
+})
+
+$("#traversal-parent")
+  .children("#traversal-first-child")
+    .children()
+      .first().text("cools").end()
+      .last().text("cooler").end()
+    .end()
+  .next()
+    .children()
+      .first().text("coolest").end()
+      .last().text("bruhh")
+
+const $scrollButton = $("<button>").text("Scroll to top of page").css({
+  marginTop: "10px",
+  backgroundColor: "blue"
+});
+
+$("#traversal-parent").append($scrollButton);
+
+$scrollButton.on("click", function () {
+  $("html, body").animate({
+    scrollTop: 0
+  }, 500);
 })
