@@ -168,3 +168,17 @@ dialog::backdrop { background: #151e4077; }
   font-size: 11px;
 }
 
+.row {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+}
+
+.user-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #c5c5c5;
+  border: 1px solid #868686;
+  padding: 10px;
+  align-items: center;
+}

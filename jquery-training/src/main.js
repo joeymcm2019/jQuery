@@ -179,16 +179,15 @@ $("#highlight-cards").on("click", () => {
 $("#reset-cards").on("click", () => highlightOrReset(false))
 
 $cardsContainer.children().on("mouseenter", function () {
-    const outerWidth = $(this).outerWidth();
-    const outerHeight = $(this).height();
-    const $newElement = $("<p class='card-info'>")
-      .text(`Outer Height: ${outerHeight}, Outer Width: ${outerWidth}`)
-    $(this).append($newElement)
-    $(this).on("mouseleave", function () {
-      $(this).find("p.card-info").remove();
-    })
+  const outerWidth = $(this).outerWidth();
+  const outerHeight = $(this).height();
+  const $newElement = $("<p class='card-info'>")
+    .text(`Outer Height: ${outerHeight}, Outer Width: ${outerWidth}`)
+  $(this).append($newElement)
   })
-
+  .on("mouseleave", function () {
+    $(this).find("p.card-info").remove();
+  })
 
 //Effects and animations
 
@@ -260,3 +259,142 @@ $scrollButton.on("click", function () {
     scrollTop: 0
   }, 500);
 })
+
+// Exercise 4
+
+// Form handling
+
+//O thank goodness.
+$("button").css({
+  cursor: "pointer"
+})
+
+$("#send-message").attr("type", "submit")
+
+$("#contact-message").val("")
+
+const $success = $("<p id='success-msg'>").text("Successfully sent message!").css({
+  paddingTop: "10px"
+})
+
+$("#contact-form").on("submit", function (event) {
+  event.preventDefault()
+  const $name = $(this).find("#contact-name")
+  const nameMissing = !$name.val().trim()
+
+  const $email = $(this).find("#contact-email")
+  const emailInvalid = $email[0].validationMessage
+
+  const $password = $(this).find("#contact-password")
+  const invalidPassword = $password[0].validationMessage
+    || $password.val().length < 8
+
+  const $message = $(this).find("#contact-message")
+  const invalidMessage = $message.val().trim().length < 10
+
+  if (nameMissing || emailInvalid || invalidPassword || invalidMessage){
+     $(this).find("input, textarea").trigger("input");
+    return;
+  } else {
+    const serialArray = $(this).serializeArray()
+    const data = Object.fromEntries(serialArray.map(
+      ({name, value}) => [name, value]
+    ))
+    console.log(data)
+    this.reset()
+
+    $(this).append($success);
+    setTimeout(() => {
+      $success.remove()
+    },3000)
+  }
+})
+
+$("#contact-name").on("input", function () {
+  if (!$(this).val().trim()){
+    $(this).next().text("Name is empty")
+  } else {
+    $(this).next().text("")
+  }
+})
+
+$("#contact-email").on("input", function () {
+  $("#success-msg").remove()
+  const emailValidation = this.validationMessage
+  $(this).next().text(emailValidation)
+})
+
+$("#contact-password").on("input", function () {
+  const passwordValidation = this.validationMessage
+  const passwordLength = $(this).val().length;
+  const $error = $(this).next();
+  if (passwordValidation) {
+    $error.text(passwordValidation)
+  } else if (passwordLength < 8){
+    $error.text("Minimum of 8 characters")
+  } else {
+    $error.text("")
+  }
+})
+
+$("#contact-message").on("input", function () {
+  const msgValidation = this.validationMessage
+  const msgLength = $(this).val().trim().length;
+  const $error = $(this).next()
+  if (msgValidation){
+    $error.text(msgValidation)
+  } else if (msgLength < 10){
+    $error.text("At least 10 characters.")
+  } else {
+    $error.text("")
+  }
+})
+
+let loading = false;
+
+const $loadButton = $("#load-users")
+const $loadingUsers = $("#users-loading")
+
+const $usersPanel = $("#users-results")
+
+const createUser = (name, email, company) => {
+  const $newUser = $("<div class='user-card'>");
+    $newUser.append($("<p>").text(name))
+    $newUser.append($("<p>").text(email))
+    $newUser.append($("<p>").text(`Company: ${company.name}`))
+    $newUser.append($("<p>").text(company.catchPhrase))
+
+    return $newUser
+}
+
+const loadUsers = () => {
+  if (!loading){
+    loading = true
+    $loadButton.prop("disabled", true)
+    $loadingUsers.prop("hidden", false)
+    $("#users-error").empty()
+      $.ajax({
+        url: "https://jsonplaceholder.typicode.com/user",
+        method: "GET"
+      })
+      .done(function (users){
+        $usersPanel.empty()
+        users.forEach(user => {
+          const $newUser = createUser(user.name, user.email, user.company)
+          $usersPanel.append($newUser)
+        })
+      })
+      .fail(function (xhr, status, error) {
+        $("#users-error").text(`Request failed: ${xhr.status} ${error}`)
+      })
+      .always(function () {
+        loading = false;
+        $loadButton.prop("disabled", false)
+        $loadingUsers.prop("hidden", true)
+      })
+  } else {
+    return
+  }
+}
+
+$loadButton.on("click", loadUsers)
