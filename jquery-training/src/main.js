@@ -374,7 +374,7 @@ const loadUsers = () => {
     $loadingUsers.prop("hidden", false)
     $("#users-error").empty()
       $.ajax({
-        url: "https://jsonplaceholder.typicode.com/user",
+        url: "https://jsonplaceholder.typicode.com/users",
         method: "GET"
       })
       .done(function (users){
@@ -398,3 +398,88 @@ const loadUsers = () => {
 }
 
 $loadButton.on("click", loadUsers)
+
+
+
+$("#accordion-overview").on("click", function () {
+
+  const expanded = $(this).attr("aria-expanded") === "true"
+
+  const nextState = !expanded
+
+  const $notes = $("#accordion-notes")
+
+  $(this).attr("aria-expanded", nextState)
+
+  $("#accordion-overview-panel").attr("hidden", !nextState)
+
+  $notes.attr("aria-expanded", "false")
+  $("#accordion-notes-panel").attr("hidden", true)
+
+})
+
+$("#accordion-notes").on("click", function () {
+
+  const expanded = $(this).attr("aria-expanded") === "true"
+
+  const nextState = !expanded
+
+  const $overview = $("#accordion-overview")
+
+  $(this).attr("aria-expanded", nextState)
+
+  $("#accordion-notes-panel").attr("hidden", !nextState)
+
+  $overview.attr("aria-expanded", "false")
+  $("#accordion-overview-panel").attr("hidden", true)
+
+})
+
+$("#open-modal").on("click", function () {
+  $("#practice-modal")[0].showModal()
+})
+
+$("#close-modal").on("click", function () {
+  $("#practice-modal")[0].close()
+})
+
+
+const $products = $("article.product-card");
+const $categoryButtons = $("button.category-filter");
+const $searchInput = $("#product-search");
+
+const applyFilters = () => {
+  const search = $searchInput.val().trim().toLowerCase();
+
+  const category = $categoryButtons
+    .filter('[aria-pressed="true"]')
+    .data("category");
+
+  $products.each(function () {
+    const $product = $(this);
+
+    const name = $product.find("h3").text().toLowerCase();
+
+    const matchesSearch = name.includes(search);
+
+    const matchesCategory =
+      category === "all" ||
+      $product.data("category") === category;
+
+    $product.toggle(matchesSearch && matchesCategory);
+  });
+};
+
+$searchInput.on("input", applyFilters);
+
+$categoryButtons.on("click", function () {
+  $categoryButtons
+    .attr("aria-pressed", false)
+    .addClass("secondary");
+
+  $(this)
+    .attr("aria-pressed", true)
+    .removeClass("secondary");
+
+  applyFilters();
+});
